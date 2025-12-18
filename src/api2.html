@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>腾讯云API调用演示</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1 i {
+            color: #0073e6;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: #0073e6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #0073e6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #0073e6;
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #005bb5;
+        }
+
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .api-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .api-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .api-option:hover {
+            border-color: #0073e6;
+        }
+
+        .api-option.selected {
+            border-color: #0073e6;
+            background-color: #f0f8ff;
+        }
+
+        .api-option i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #0073e6;
+        }
+
+        .result-container {
+            margin-top: 30px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-content {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            border: 1px solid #e0e0e0;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        .info {
+            color: #17a2b8;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading i {
+            font-size: 24px;
+            color: #0073e6;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .credential-note {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            border-left: 4px solid #ffc107;
+        }
+
+        .credential-note h4 {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1><i class="fas fa-cloud"></i> 腾讯云API调用</h1>
+        <p class="subtitle">使用TC3-HMAC-SHA256签名方法调用腾讯云API</p>
+    </header>
+
+    <div class="content">
+        <div class="card">
+            <h2><i class="fas fa-key"></i> 认证信息配置</h2>
+
+            <div class="form-group">
+                <label for="secretId"><i class="fas fa-id-card"></i> SecretId</label>
+                <input type="text" id="secretId" placeholder="请输入您的SecretId">
+            </div>
+
+            <div class="form-group">
+                <label for="secretKey"><i class="fas fa-lock"></i> SecretKey</label>
+                <input type="password" id="secretKey" placeholder="请输入您的SecretKey">
+            </div>
+
+            <div class="form-group">
+                <label for="region"><i class="fas fa-globe"></i> 区域</label>
+                <select id="region">
+                    <option value="ap-guangzhou">广州 (ap-guangzhou)</option>
+                    <option value="ap-shanghai">上海 (ap-shanghai)</option>
+                    <option value="ap-beijing">北京 (ap-beijing)</option>
+                    <option value="ap-hongkong">香港 (ap-hongkong)</option>
+                </select>
+            </div>
+
+            <div class="credential-note">
+                <h4><i class="fas fa-info-circle"></i> 如何获取密钥？</h4>
+                <p>1. 登录 <a href="https://console.cloud.tencent.com/cam/capi" target="_blank">腾讯云控制台</a></p>
+                <p>2. 进入「访问管理」→「API密钥管理」</p>
+                <p>3. 创建或使用现有密钥，获取SecretId和SecretKey</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-code"></i> API调用</h2>
+
+            <div class="api-selector">
+                <div class="api-option selected" data-api="cvm">
+                    <i class="fas fa-server"></i>
+                    <div>CVM查询</div>
+                    <small>DescribeInstances</small>
+                </div>
+                <div class="api-option" data-api="monitor">
+                    <i class="fas fa-chart-line"></i>
+                    <div>监控数据</div>
+                    <small>GetMonitorData</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="payload"><i class="fas fa-edit"></i> 请求参数 (JSON格式)</label>
+                <textarea id="payload" rows="8">{
+  "Limit": 10,
+  "Filters": [
+    {
+      "Name": "instance-name",
+      "Values": ["未命名"]
+    }
+  ]
+}</textarea>
+            </div>
+
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>正在调用API，请稍候...</p>
+            </div>
+
+            <button class="btn" id="callApiBtn">
+                <i class="fas fa-paper-plane"></i> 调用腾讯云API
+            </button>
+
+            <div class="result-container">
+                <div class="result-header">
+                    <h3><i class="fas fa-history"></i> 调用结果</h3>
+                    <button class="btn" id="clearBtn" style="width: auto; padding: 8px 15px; margin: 0;">
+                        <i class="fas fa-trash"></i> 清空
+                    </button>
+                </div>
+                <div class="result-content" id="result">
+                    选择API并点击"调用腾讯云API"按钮查看结果
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 30px;">
+        <h2><i class="fas fa-info-circle"></i> 实现说明</h2>
+        <p>本示例使用腾讯云签名算法v3 (TC3-HMAC-SHA256)，主要步骤：</p>
+        <div class="code-block">
+            // 1. 构造规范请求串
+            const canonicalRequest =
+            HTTPRequestMethod + '\\n' +
+            CanonicalURI + '\\n' +
+            CanonicalQueryString + '\\n' +
+            CanonicalHeaders + '\\n' +
+            SignedHeaders + '\\n' +
+            HashedRequestPayload;
+
+            // 2. 构造待签名字符串
+            const stringToSign =
+            Algorithm + '\\n' +
+            RequestTimestamp + '\\n' +
+            CredentialScope + '\\n' +
+            Hash(canonicalRequest);
+
+            // 3. 计算签名
+            const signingKey = HMAC_SHA256(HMAC_SHA256(HMAC_SHA256("TC3" + SecretKey, date), service), "tc3_request");
+            const signature = HMAC_SHA256(signingKey, stringToSign);
+
+            // 4. 构造Authorization
+            const authorization =
+            Algorithm + ' ' +
+            'Credential=' + SecretId + '/' + CredentialScope + ', ' +
+            'SignedHeaders=' + SignedHeaders + ', ' +
+            'Signature=' + signature;
+        </div>
+        <p><strong>注意：</strong>在实际生产环境中，SecretKey应保存在服务器端，避免在前端代码中暴露。</p>
+    </div>
+
+    <footer>
+        <p>© 2023 腾讯云API调用演示 | 本示例仅用于学习和演示目的</p>
+    </footer>
+</div>
+
+<script>
+    // API端点配置
+    const API_ENDPOINTS = {
+        cvm: {
+            service: "cvm",
+            host: "cvm.tencentcloudapi.com",
+            action: "DescribeInstances",
+            version: "2017-03-12"
+        },
+        monitor: {
+            service: "monitor",
+            host: "monitor.tencentcloudapi.com",
+            action: "GetMonitorData",
+            version: "2018-07-24"
+        }
+    };
+
+    // 当前选中的API
+    let currentApi = "cvm";
+
+    // 选择API
+    document.querySelectorAll('.api-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.api-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            currentApi = this.dataset.api;
+
+            // 更新payload示例
+            updatePayloadExample();
+        });
+    });
+
+    // 更新payload示例
+    function updatePayloadExample() {
+        const payloadTextarea = document.getElementById('payload');
+
+        if (currentApi === 'cvm') {
+            payloadTextarea.value = `{
+  "Limit": 10,
+  "Filters": [
+    {
+      "Name": "instance-name",
+      "Values": ["未命名"]
+    }
+  ]
+}`;
+        } else if (currentApi === 'monitor') {
+            payloadTextarea.value = `{
+  "Namespace": "QCE/CVM",
+  "MetricName": "CPUUsage",
+  "Period": 300,
+  "StartTime": "${new Date(Date.now() - 3600000).toISOString().slice(0, 19)}Z",
+  "EndTime": "${new Date().toISOString().slice(0, 19)}Z",
+  "Instances": [
+    {
+      "Dimensions": [
+        {
+          "Name": "InstanceId",
+          "Value": "ins-xxxxxxxx"
+        }
+      ]
+    }
+  ]
+}`;
+        }
+    }
+
+    // 清空结果
+    document.getElementById('clearBtn').addEventListener('click', function() {
+        document.getElementById('result').textContent = '选择API并点击"调用腾讯云API"按钮查看结果';
+    });
+
+    // 调用API
+    document.getElementById('callApiBtn').addEventListener('click', async function() {
+        let secretId = document.getElementById('secretId').value.trim();
+        let secretKey = document.getElementById('secretKey').value.trim();
+        const region = document.getElementById('region').value;
+        const payloadStr = document.getElementById('payload').value;
+
+        secretId = secretId ? secretId : "AKIDUqzxmPp10pW0HPK1WosiKjurdBi8SZTA"
+        secretKey = secretKey ? secretKey : "8JOL9LMFzYxAF9kDUdaKtIUUJxQgiZFi"
+
+        let payload;
+        try {
+            payload = JSON.parse(payloadStr);
+        } catch (e) {
+            alert('请求参数必须是有效的JSON格式');
+            return;
+        }
+
+        // 显示加载状态
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const callBtn = document.getElementById('callApiBtn');
+
+        loading.style.display = 'block';
+        callBtn.disabled = true;
+        result.textContent = '正在发送请求...';
+
+        try {
+            const apiConfig = API_ENDPOINTS[currentApi];
+            const response = await callTencentCloudAPI(
+                apiConfig.service,
+                apiConfig.host,
+                apiConfig.action,
+                apiConfig.version,
+                region,
+                secretId,
+                secretKey,
+                payload
+            );
+
+            // 显示结果
+            result.textContent = JSON.stringify(response, null, 2);
+            if (response.Response && response.Response.Error) {
+                result.className = 'result-content error';
+            } else {
+                result.className = 'result-content success';
+            }
+        } catch (error) {
+            result.textContent = `调用失败: ${error.message}`;
+            result.className = 'result-content error';
+            console.error('API调用错误:', error);
+        } finally {
+            loading.style.display = 'none';
+            callBtn.disabled = false;
+        }
+    });
+
+    // 腾讯云签名算法v3 (TC3-HMAC-SHA256)
+    async function callTencentCloudAPI(service, host, action, version, region, secretId, secretKey, payload) {
+        // 1. 准备请求参数
+        const endpoint = `https://${host}`;
+        const httpRequestMethod = "POST";
+        const canonicalUri = "/";
+        const canonicalQueryString = "";
+        const timestamp = Math.floor(Date.now() / 1000);
+        const date = new Date(timestamp * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+
+        // 2. 准备请求头
+        const headers = {
+            "Content-Type": "application/json; charset=utf-8",
+            "Host": host,
+            "X-TC-Action": action,
+            "X-TC-Timestamp": timestamp.toString(),
+            "X-TC-Version": version,
+            "X-TC-Region": region
+        };
+
+        // 3. 构造规范请求串
+        const signedHeaders = "content-type;host";
+        const canonicalHeaders = `content-type:application/json; charset=utf-8\nhost:${host}\n`;
+
+        // 计算payload哈希
+        const payloadStr = JSON.stringify(payload);
+        const hashedRequestPayload = await sha256(payloadStr);
+
+        const canonicalRequest =
+            `${httpRequestMethod}\n` +
+            `${canonicalUri}\n` +
+            `${canonicalQueryString}\n` +
+            `${canonicalHeaders}\n` +
+            `${signedHeaders}\n` +
+            `${hashedRequestPayload}`;
+
+        // 4. 构造待签名字符串
+        const credentialScope = `${date}/${service}/tc3_request`;
+        const hashedCanonicalRequest = await sha256(canonicalRequest);
+
+        const stringToSign =
+            `TC3-HMAC-SHA256\n` +
+            `${timestamp}\n` +
+            `${credentialScope}\n` +
+            `${hashedCanonicalRequest}`;
+
+        // 5. 计算签名
+        const secretDate = await hmacSha256("TC3" + secretKey, date);
+        const secretService = await hmacSha256(secretDate, service);
+        const secretSigning = await hmacSha256(secretService, "tc3_request");
+        const signature = await hmacSha256(secretSigning, stringToSign, 'hex');
+
+        // 6. 构造Authorization头
+        const authorization =
+            `TC3-HMAC-SHA256 Credential=${secretId}/${credentialScope}, ` +
+            `SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+        headers["Authorization"] = authorization;
+
+        // 7. 发送请求
+        const requestOptions = {
+            method: httpRequestMethod,
+            headers: headers,
+            body: payloadStr
+        };
+
+        // 在结果中显示请求详情
+        const requestInfo = {
+            endpoint: endpoint,
+            headers: headers,
+            payload: payload,
+            canonicalRequest: canonicalRequest,
+            stringToSign: stringToSign,
+            signature: signature,
+            authorization: authorization
+        };
+
+        console.log('请求详情:', requestInfo);
+
+        // 发送实际请求
+        const response = await fetch(endpoint, requestOptions);
+        const responseData = await response.json();
+
+        return responseData;
+    }
+
+    // 辅助函数：计算SHA256哈希
+    async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashHex;
+    }
+
+    // 辅助函数：计算HMAC-SHA256
+    async function hmacSha256(key, message, outputFormat = '') {
+        const encoder = new TextEncoder();
+        const keyBuffer = encoder.encode(key);
+        const messageBuffer = encoder.encode(message);
+
+        // 导入密钥
+        const cryptoKey = await crypto.subtle.importKey(
+            'raw',
+            keyBuffer,
+            { name: 'HMAC', hash: { name: 'SHA-256' } },
+            false,
+            ['sign']
+        );
+
+        // 计算签名
+        const signature = await crypto.subtle.sign('HMAC', cryptoKey, messageBuffer);
+
+        if (outputFormat === 'hex') {
+            // 转换为十六进制字符串
+            const hashArray = Array.from(new Uint8Array(signature));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        } else {
+            // 返回ArrayBuffer
+            return signature;
+        }
+    }
+
+    // 页面加载完成后，更新payload示例
+    document.addEventListener('DOMContentLoaded', function() {
+        updatePayloadExample();
+    });
+</script>
+</body>
+</html>
